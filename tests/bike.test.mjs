@@ -1,0 +1,34 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs/promises';
+import { loadWorld } from '../src/core/world.js'; import { createGround } from '../src/core/ground.js'; import { createCollider } from '../src/core/collide.js';
+import { createNav } from '../src/modules/bike/nav.js'; import { createRider } from '../src/modules/bike/physics.js'; import { createRobot } from '../src/modules/bike/robot.js';
+const read = async (f, bin) => { const b = await fs.readFile(new URL('../public/world/' + f, import.meta.url)); return bin ? b.buffer.slice(b.byteOffset, b.byteOffset + b.length) : JSON.parse(b); };
+const world = await loadWorld(read), ground = createGround(world), collide = createCollider(world, ground), nav = createNav(world, ground, collide), F = 1 / 60;
+const armes = [-985, 520], grund = [-395, 800], kirch = [560, -760];
+function ride(from, to, log) {
+  const path = nav.route(from, to); assert.ok(path, 'a route exists'); const p = createRider({ ground, collide }); p.place(...path[0], Math.atan2(path[1][0] - path[0][0], path[1][2] - path[0][2])); const bot = createRobot(p, path);
+  let t = 0, top = 0, stuck = 0, worst = 0, last = 0, still = 0, drop = 0, py = p.y; for (; t < 1500 && bot.s < bot.length - 4; t += F) { p.step(F, bot.think(), null); if (p.v > top) top = p.v; worst = Math.max(worst, bot.off); drop = Math.max(drop, py - p.y); py = p.y; if (bot.s > last + .5) { last = bot.s; still = 0; } else { still += F; stuck = Math.max(stuck, still); if (still > 8) break; } }
+  const r = { len: Math.round(bot.length), done: Math.round(bot.s), seconds: Math.round(t), kmh: +(bot.length / t * 3.6).toFixed(1), top: +(top * 3.6).toFixed(1), stuck: +stuck.toFixed(1), worst: +worst.toFixed(1), drop: +drop.toFixed(2), at: [p.x, p.y, p.z].map(v => +v.toFixed(1)), crashes: p.events.filter(e => e.type === 'crash').length }; if (log) console.log(log, JSON.stringify(r)); return r;
+}
+for (const [n, a, b] of [["Place d'Armes to Grund", armes, grund], ['Grund to Kirchberg', grund, kirch], ['Kirchberg to Place d’Armes', kirch, armes]]) test(`robot rides ${n}`, () => { const r = ride(a, b, n); assert.ok(r.done > r.len - 6, JSON.stringify(r)); assert.ok(r.stuck < 4, `stalled ${r.stuck} s`); assert.ok(r.drop < .5, `fell ${r.drop} m in a frame`); });
+
+test('flat: cruise, sprint and stop', () => {
+  const flat = { ...ground, sample: () => ({ y: 0, deck: null }), height: () => 0, coverName: () => 'asphalt', roadGrid: { at: () => [] }, decks: { at: () => [] } }, free = { resolve: (x, z) => ({ x, z, hit: false }) }, p = createRider({ ground: flat, collide: free }); p.place(0, 0, 0, 0);
+  const go = (s, i) => { for (let t = 0; t < s; t += F) p.step(F, i, null); }; go(4, { pedal: 1 }); assert.ok(p.v * 3.6 > 18, 'brisk start'); go(20, { pedal: 1 }); const cruise = p.v * 3.6; go(20, { pedal: 1, sprint: 1 }); const sprint = p.v * 3.6; assert.ok(cruise > 22 && cruise < 28, `cruise ${cruise}`); assert.ok(sprint > 32 && sprint < 40, `sprint ${sprint}`);
+  const z = p.z; go(3, { brake: 1 }); assert.ok(p.z - z < 14, `stops in ${p.z - z}`); go(1, {}); assert.ok(Math.abs(p.v) < .05);
+  go(5, { pedal: 1 }); const y0 = p.yaw; p.step(F, { pedal: 1, steer: 1 }); for (let i = 0; i < 5; i++) p.step(F, { pedal: 1, steer: 1 }); assert.ok(p.bar < .02, 'countersteer flick'); go(1, { pedal: 1, steer: 1 }); assert.ok(p.yaw > y0 + .3 && p.lean > .3, 'then leans and turns left'); console.log({ cruise, sprint, lean: p.lean, rate: p.yawRate });
+  p.events.length = 0; p.step(F, { hop: 1 }); let top = 0; for (let i = 0; i < 60; i++) { p.step(F, {}); top = Math.max(top, p.y); } assert.ok(top > .4 && top < .7, `hop ${top}`); assert.ok(p.grounded);
+  p.place(0, 0, 0, 0); p.events.length = 0; const car = { x: 0, y: 0, z: 30, yaw: Math.PI, speed: 8, len: 4.4, wid: 1.8 }; for (let i = 0; i < 300; i++) { car.z -= car.speed * F; p.step(F, { pedal: 1 }, null, [car]); if (p.crash) car.speed = 0; } assert.ok(p.events.some(e => e.type === 'crash')); assert.equal(p.crash, 0);
+});
+test('slopes: 10 % down is thrilling, 12 % up is slow but goes', () => {
+  const hill = g => ({ sample: (x, z) => ({ y: z * g, deck: null }), height: (x, z) => z * g, coverName: () => 'asphalt', roadGrid: { at: () => [] }, decks: { at: () => [] } }), free = { resolve: (x, z) => ({ x, z, hit: false }) }, run = g => { const p = createRider({ ground: hill(g), collide: free }); p.place(0, 0, 0, 0); for (let i = 0; i < 2400; i++) p.step(F, { pedal: 1 }, null); return p.v * 3.6; };
+  const d = run(-.1), u = run(.12), s = run(.3); console.log({ down10: d, up12: u, up30: s }); assert.ok(d > 48 && d < 64, `${d}`); assert.ok(u > 8 && u < 17, `${u}`); assert.ok(s > 3);
+});
+test('never falls off a bridge or a cliff', () => {
+  let worst = 0, n = 0, soak = 0; const bad = []; const decks = world.roads.filter(r => r.bridge && !['rail', 'tram', 'motorway'].includes(r.k) && r.w >= 1.5);
+  for (const r of decks) { const m = Math.floor(r.p.length / 6) * 3, i = Math.min(m, r.p.length - 6), P = r.p, x = (P[i] + P[i + 3]) / 2, y = (P[i + 1] + P[i + 4]) / 2, z = (P[i + 2] + P[i + 5]) / 2, a = Math.atan2(P[i + 3] - P[i], P[i + 5] - P[i + 2]); if (y - ground.terrain(x, z) < 3 || ground.sample(x, z, y).y - y > .5) continue; n++;
+    for (const t of [.6, 1.57, -1.2]) { const p = createRider({ ground, collide }); p.place(x, y, z, a + t); let py = p.y; for (let k = 0; k < 480; k++) { p.step(F, { pedal: 1, sprint: 1, hop: k % 90 === 0 }, null); const d = py - p.y; if (d > .5) bad.push([r.name ?? r.k, p.x | 0, p.z | 0, d.toFixed(2)]); worst = Math.max(worst, d); py = p.y; } } }
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647; let stuck = 0, runs = 0; // wild rider all over the old town
+  for (let k = 0; k < 60; k++) { const s = nav.nearest(-1100 + rnd() * 1300, null, 100 + rnd() * 1000); if (!s) continue; runs++; const p = createRider({ ground, collide }); p.place(s.x, s.y, s.z, s.yaw); let py = p.y, steer = 0, high = p.gy; for (let i = 0; i < 1800; i++) { if (i % 40 === 0) steer = rnd() < .5 ? 0 : rnd() * 2 - 1; p.step(F, { pedal: 1, sprint: i % 700 > 400, steer, hop: rnd() < .01 }, null); const d = py - p.y; if (d > .5) bad.push(['wild', p.x | 0, p.z | 0, d.toFixed(2)]); soak = Math.max(soak, d); py = p.y; assert.ok(Number.isFinite(p.x + p.y + p.z + p.v)); } if (p.blocked > 4) stuck++; }
+  console.log({ bridges: n, worst, soak, stuck, runs, bad: bad.slice(0, 12), nbad: bad.length }); assert.equal(bad.length, 0);
+});
+test('reset finds a free road spot everywhere, on the right level', () => { let miss = 0, n = 0; for (let x = -2200; x <= 2200; x += 200) for (let z = -2200; z <= 2200; z += 200) { n++; const s = nav.nearest(x, ground.terrain(x, z), z, 0); if (!s) miss++; else assert.ok(!collide.resolve(s.x, s.z, .35, s.y + .3).hit); } assert.equal(miss, 0); const u = nav.nearest(-1330, ground.terrain(-1330, 800), 800); assert.ok(u); });

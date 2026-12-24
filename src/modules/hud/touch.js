@@ -1,0 +1,14 @@
+// Touch: a stick and four pads that press the same keys as a keyboard would.
+import { h, icon } from './dom.js';
+import { pulse } from './logic.js';
+const PADS = { ride: [['hop', 'Space', 'Hop'], ['bell', 'KeyB', 'Ring the bell'], ['wing', 'KeyF', 'Fly'], ['brake', 'KeyS', 'Brake']], fly: [['up', 'Space', 'Up'], ['pin', 'KeyF', 'Land here'], ['down', 'KeyX', 'Down']] };
+/** What the stick and the pads do, for the help panel. */
+export const TOUCH_HELP = [['On the bike', [['', 'Stick: pedal and steer. Push it all the way to sprint'], ['hop', 'Hop'], ['bell', 'Ring the bell'], ['brake', 'Brake'], ['wing', 'Take off and fly']]], ['In the air', [['', 'Stick: fly. Drag the view to look'], ['up', 'Up'], ['down', 'Down'], ['pin', 'Land. Or tap a street']]]];
+export function createTouch(ctx, root) {
+  const { input, state } = ctx, held = new Set(), knob = h('i'), stick = h('div', { cls: 'lr-stick', 'aria-hidden': 'true' }, knob), pads = h('div', { cls: 'lr-pads' }), steer = pulse(); root.append(h('div', { cls: 'lr-touch' }, stick, pads)); let id = null, x = 0, y = 0; ctx.renderer.domElement.style.touchAction = 'none';
+  const press = (k, on) => { if (on) { if (!held.has(k)) { held.add(k); input.keys.add(k); } } else if (held.delete(k)) input.keys.delete(k); };
+  const move = e => { const r = stick.getBoundingClientRect(), R = r.width / 2; x = (e.clientX - r.left - R) / (R * .62); y = (e.clientY - r.top - R) / (R * .62); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } knob.style.transform = `translate(${x * R * .62}px,${y * R * .62}px)`; }, end = () => { id = null; x = y = 0; knob.style.transform = ''; };
+  stick.addEventListener('pointerdown', e => { id = e.pointerId; stick.setPointerCapture(id); move(e); e.preventDefault(); }); stick.addEventListener('pointermove', e => { if (e.pointerId === id) move(e); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) stick.addEventListener(n, e => { if (e.pointerId === id) end(); });
+  function layout(mode) { const down = new Set(); pads.replaceChildren(...(PADS[mode] ?? []).map(([ic, code, label]) => { const b = h('button', { type: 'button', cls: 'lr-pad', 'aria-label': label, tabindex: '-1' }, icon(ic)); const off = () => { b.classList.remove('on'); down.delete(code); press(code, false); }; b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('on'); down.add(code); press(code, true); input.pressed.add(code); ctx.events.emit('key', code); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, off); return b; })); layout.down = down; }
+  return { layout, release() { for (const k of [...held]) press(k, false); end(); }, update() { const s = steer(x), brake = layout.down?.has('KeyS'); press('KeyA', s < 0); press('KeyD', s > 0); press('KeyW', y < -.25); if (!brake) press('KeyS', y > .4); press('ShiftLeft', y < -.93 && state.mode === 'ride'); } };
+}

@@ -1,0 +1,11 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs/promises';
+import { loadWorld } from '../src/core/world.js'; import { createGround } from '../src/core/ground.js'; import { createCollider } from '../src/core/collide.js';
+import { plan, stations, straighten } from '../src/modules/walls/plan.js';
+const read = async (f, bin) => { const b = await fs.readFile(new URL('../public/world/' + f, import.meta.url)); return bin ? b.buffer.slice(b.byteOffset, b.byteOffset + b.length) : JSON.parse(b); };
+const world = await loadWorld(read), g = createGround(world), c = createCollider(world, g), runs = await plan(world, g, c);
+test('stations keep corners and point right of travel', () => { const s = stations([0, 0, 0, 10, 0, 0, 10, 0, 10], 2); assert.ok(s.some(q => q.x === 10 && q.z === 0)); assert.deepEqual([s[1].nx, s[1].nz].map(v => v + 0), [0, 1]); assert.equal(s.at(-1).u, 20); });
+test('straightened values never fall below the original when they must cover it', () => { const a = Array.from({ length: 30 }, (_, i) => ({ u: i, turn: 0, v: Math.sin(i * 1.7) * .4 + i * .1 })), o = a.map(s => s.v); straighten(a, 'v', .5, true); a.forEach((s, i) => assert.ok(s.v >= o[i] - 1e-6)); });
+test('no wall, fence or hedge stands in a mapped way', () => { // independent brute check against every road, by its own geometry
+  let bad = []; for (const w of [...runs.walls, ...runs.fences, ...runs.hedges]) for (const s of w.st) { const o = s.F - w.thick / 2, x = s.x + s.nx * o, z = s.z + s.nz * o; for (const grid of [g.roadGrid, g.decks]) for (const q of grid.at(x, z)) { const { t, d } = g.project(q, x, z), y = q.y0 + (q.y1 - q.y0) * t; if (d < q.hw && s.top + s.rise > y + .6 && s.foot < y + 2) bad.push([w.k, w.i, q.r.k, x | 0, z | 0]); } }
+  assert.equal(bad.length, 0, JSON.stringify(bad.slice(0, 5))); });
+test('retaining walls hold the slope: head on the high side, foot on the low side', () => { let n = 0, ok = 0; for (const w of runs.walls) if (w.k !== 'wall') for (const s of w.st) if (!s.free && s.h > 1.5) { n++; const T = o => g.terrain(s.x + s.nx * o, s.z + s.nz * o); if (T(s.back) >= s.foot && Math.abs(T(s.back) - s.top) < 1.6 && T(s.front) < s.top) ok++; } assert.ok(n > 5000); assert.ok(ok / n > .93, `${ok}/${n}`); });

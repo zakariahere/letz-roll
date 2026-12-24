@@ -1,0 +1,7 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs/promises';
+import { loadWorld } from '../src/core/world.js'; import { createGround } from '../src/core/ground.js'; import { createCollider } from '../src/core/collide.js';
+export const read = async (f, bin) => { const b = await fs.readFile(new URL('../public/world/' + f, import.meta.url)); return bin ? b.buffer.slice(b.byteOffset, b.byteOffset + b.length) : JSON.parse(b); };
+const world = await loadWorld(read), g = createGround(world), c = createCollider(world, g);
+test('Pont Adolphe carries you over the Pétrusse', () => { const r = world.roads.find(r => r.name === 'Pont Adolphe' && r.bridge && r.k === 'primary'), P = r.p, x = (P[0] + P.at(-3)) / 2, z = (P[2] + P.at(-1)) / 2; const top = g.sample(x, z, P[1]); assert.ok(top.deck); assert.ok(top.y - g.terrain(x, z) > 20, `gap ${top.y - g.terrain(x, z)}`); assert.equal(g.sample(x, z, g.terrain(x, z)).deck, null); });
+test('walls push a rider out', () => { const b = world.buildings.find(b => b.a > 400 && b.p.length === 8), x = (b.p[0] + b.p[4]) / 2, z = (b.p[1] + b.p[5]) / 2, r = c.resolve(x, z, .4, b.g); assert.ok(r.hit); assert.notEqual(c.buildingAt(r.x, r.z)?.i, b.i); });
+test('every road vertex is finite and near the ground unless on a bridge or in a tunnel', () => { for (const r of world.roads) for (let i = 0; i < r.p.length; i += 3) { assert.ok(Number.isFinite(r.p[i + 1])); if (!r.bridge && !r.tunnel) assert.ok(Math.abs(r.p[i + 1] - g.terrain(r.p[i], r.p[i + 2])) < .6); } });

@@ -1,0 +1,25 @@
+// Where each landmark stands, which builder makes it and what a visitor should know. `at` = a spot in front of it.
+import { cathedral, michel, jean, abbey } from './churches.js';
+import { palace, townhall, cercle, chateau, spuerkeess, museum, courts } from './civic.js';
+import { gelle, rider, charlotte, bandstand, towers, lift, cannonHill, bock } from './monuments.js';
+export const SITES = [
+  { name: 'Cathédrale Notre-Dame', x: -826, y: 70, z: 710, r: 48, at: [-826, 665], ids: [37728017], make: B => cathedral(B), blurb: 'A Jesuit church of 1613–1621, enlarged in the 1930s. Its three needle spires are the signature of the skyline.' },
+  { name: 'Palais grand-ducal', x: -728, y: 75, z: 556, r: 42, at: [-746, 577], ids: [9653074, 832926025, 832926026], make: (B, c) => palace(B, c.g, c.free), blurb: 'Built as the town hall in 1572, with strapwork reliefs across the front. The Grand Duke\'s official residence since 1890.' },
+  { name: 'Hôtel de Ville', x: -904.4, y: 74, z: 644, r: 26, at: [-904, 624], ids: [9620051], make: (B, c) => townhall(B, c.g), blurb: 'The town hall of the 1830s on Place Guillaume II, guarded by two bronze lions.' },
+  { name: 'Monument Guillaume II', x: -846, y: 74, z: 590, r: 6, at: [-852, 584], make: (B, c) => rider(B, c.g), blurb: 'The king-grand duke on horseback, raising his hat to the square locals call the Knuedler. Unveiled in 1884.' },
+  { name: 'Gëlle Fra', x: -986, y: 70, z: 747, r: 12, at: [-986, 734], make: (B, c) => gelle(B, c.g), blurb: 'The Golden Lady of 1923 holds out a laurel wreath for the fallen. Torn down in 1940, she returned to her 21 m column in 1985.' },
+  { name: 'Cercle Cité', x: -926, y: 74, z: 514, r: 28, at: [-956, 518], ids: [48995150], make: (B, c) => cercle(B, c.g, c.free), blurb: 'The city\'s festive hall of 1909. The frieze shows Countess Ermesinde granting the charter of 1244.' },
+  { name: 'Kiosque de la Place d\'Armes', x: -1004, y: 73, z: 525.7, r: 9, at: [-994, 526], ids: [112509775], make: (B, c) => bandstand(B, c.g), blurb: 'The bandstand in the city\'s parlour, busy with brass bands all summer.' },
+  { name: 'Église Saint-Michel', x: -588, y: 67, z: 528, r: 20, at: [-596, 518], ids: [48994777], make: B => michel(B), blurb: 'On the site of the castle chapel of 987, the oldest sacred place in the city. Rebuilt in 1688.' },
+  { name: 'Église Saint-Jean du Grund', x: -492, y: 15, z: 596, r: 26, at: [-516, 612], ids: [32858724], make: B => jean(B), blurb: 'The abbey church of 1705, home of the Black Madonna and a fine baroque organ.' },
+  { name: 'Abbaye de Neumünster', x: -468, y: 15, z: 628, r: 52, at: [-500, 640], ids: [3383510, 252287849], make: B => abbey(B), blurb: 'Benedictine abbey, then barracks and prison, now a cultural centre under the Bock cliffs.' },
+  { name: 'Rocher du Bock', x: -418, y: 52, z: 466, r: 95, at: [-440, 470], ids: [546345995, 546345983, 546346007], make: (B, c) => bock(B, c.g, c.road), blurb: 'Count Siegfried raised his castle here in 963. The rock hides kilometres of casemates.' },
+  { name: 'Ascenseur du Grund', x: -625.7, y: 63, z: 898.6, r: 10, at: [-634, 906], ids: [52533317], make: B => lift(B), blurb: 'The free lift from the Saint-Esprit plateau down to the Grund.' },
+  { name: 'Cité judiciaire', x: -640, y: 63, z: 920, r: 105, at: [-655, 905], ids: [452628, 6488452, 6488453, 6486875, 6488454, 52533316, 436942819, 52533295, 437059968], make: (B, c) => courts(B, [452628, 6488452, 6488453, 6486875, 6488454, 52533316, 436942819, 52533295, 437059968].map(i => c.byId.get(i)).filter(Boolean)), blurb: 'The law courts of 2008 on Vauban\'s Saint-Esprit citadel.' },
+  { name: 'Monument national de la Solidarité', x: -632, y: 67, z: 990, r: 12, at: [-645, 995], ids: [453445195, 51069940], make: (B, c) => cannonHill(B, c.g), blurb: 'On the Kanounenhiwwel an eternal flame honours those who resisted the occupation.' },
+  { name: 'Les Trois Tours', x: -697, y: 60, z: 384, r: 14, at: [-698, 370], ids: [163103029, 832920704], make: (B, c) => towers(B, c.g), blurb: 'A gate in the second ring of walls, on the way down to Pfaffenthal.' },
+  { name: 'Spuerkeess, Place de Metz', x: -1036, y: 63, z: 975, r: 40, at: [-1056, 948], ids: [9278119, 889184148], make: B => spuerkeess(B), blurb: 'The state savings bank and its round clock tower, facing the Pont Adolphe since the 1910s.' },
+  { name: 'Palais de l\'ARBED', x: -934, y: 62, z: 1144, r: 62, at: [-968, 1162], ids: [2169074], make: (B, c) => chateau(B, c.g), blurb: 'A steelmaker\'s château of 1922 on Avenue de la Liberté, long home to Arbed and ArcelorMittal.' },
+  { name: 'Musée national d\'histoire et d\'art', x: -672, y: 72, z: 476, r: 30, at: [-662, 495], ids: [48994767], make: (B, c) => museum(B, c.g, c.free), blurb: 'A pale stone block on the old Fish Market. Its galleries go deep into the rock.' },
+  { name: 'Grande-Duchesse Charlotte', x: -762.8, y: 71, z: 683.3, r: 2, at: [-760, 687], make: (B, c) => charlotte(B, c.g), blurb: 'The beloved grand duchess, in bronze on Place Clairefontaine since 1990.' },
+];

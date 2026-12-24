@@ -1,0 +1,35 @@
+{
+ "half": 2400,
+ "cell": 2,
+ "n": 2400,
+ "base": 230.0,
+ "terrainScale": 0.01,
+ "landcover": {
+  "urban": 0,
+  "grass": 1,
+  "forest": 2,
+  "water": 3,
+  "asphalt": 4,
+  "pavement": 5,
+  "cobble": 6,
+  "rock": 7,
+  "farmland": 8,
+  "pitch": 9,
+  "rail": 10,
+  "garden": 11,
+  "dirt": 12,
+  "building": 13
+ },
+ "trees": 77783,
+ "origin": {
+  "lon": 6.143,
+  "lat": 49.616
+ },
+ "counts": {
+  "buildings": 15185,
+  "roads": 10706,
+  "areas": 2331,
+  "lines": 2604,
+  "points": 8420
+ }
+}
