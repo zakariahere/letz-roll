@@ -1,5 +1,5 @@
 // The order in which modules update. It matters for services, and for `fly`, which must move the camera after `bike`.
-export const MODULES = ['sky', 'terrain', 'water', 'roads', 'bridges', 'walls', 'buildings', 'landmarks-old', 'landmarks-new', 'trees', 'furniture', 'places', 'market', 'traffic', 'rail', 'people', 'wildlife', 'bike', 'fly', 'quests', 'audio', 'hud', 'map'];
+export const MODULES = ['sky', 'terrain', 'water', 'roads', 'bridges', 'walls', 'buildings', 'landmarks-old', 'landmarks-new', 'trees', 'furniture', 'places', 'market', 'traffic', 'rail', 'people', 'wildlife', 'fireworks', 'bike', 'lifts', 'fly', 'quests', 'flow', 'audio', 'hud', 'map'];
 /** The order in which they are built. `bike` comes early because its headlight changes the shaders of every lit material,
     and main.js hands shaders to the graphics driver as soon as each module is done. */
 export const BUILD = ['sky', 'bike', ...MODULES.filter(m => m !== 'sky' && m !== 'bike')];
@@ -8,6 +8,7 @@ export const CLAIMERS = ['landmarks-old', 'landmarks-new', 'bridges'];
 export const STEPS = {
   data: [450, 'Unrolling the map'], ground: [450, 'Digging the valleys'], sky: [220, 'Hanging the winter sky'], bike: [90, 'Pumping up the tyres'], terrain: [900, 'Carving the Bock and the gorges'], water: [330, 'Filling the Alzette and the Pétrusse'], roads: [1400, 'Laying cobbles and tarmac'], bridges: [330, 'Setting the arches of Pont Adolphe'], walls: [900, 'Stacking the old ramparts'], buildings: [1300, 'Raising ten thousand houses'],
   'landmarks-old': [200, 'Polishing the Gëlle Fra'], 'landmarks-new': [90, 'Glazing the towers of Kirchberg'], trees: [500, 'Planting 78,000 trees'], furniture: [650, 'Putting out benches and lamps'], places: [650, 'Opening the cafés'], market: [170, 'Lighting the Christmas market'], traffic: [700, 'Letting the cars out'], rail: [450, 'Sending out the tram'], people: [1000, 'Waking up the neighbours'], wildlife: [130, 'Feeding the pigeons'],
+  fireworks: [10, 'Fusing the fireworks'], lifts: [10, 'Calling the lift'], flow: [5, 'Chalking the scoreboard'],
   fly: [15, 'Checking the wind'], quests: [220, 'Hiding the lions'], audio: [15, 'Tuning up'], hud: [50, 'Painting the street signs'], map: [80, 'Folding the map'], shaders: [2500, 'Painting the façades'], first: [500, 'Opening the shutters'],
 };
 // Production uses Vite's glob. In dev, HMR is off, so Vite would keep serving a stale glob when a module file is added:

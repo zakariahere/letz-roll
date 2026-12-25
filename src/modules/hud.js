@@ -51,7 +51,7 @@ export default async function create(ctx) {
   // --- events
   function mode(m) {
     const t = m === 'title'; hintT = 0; flag(hints, 'out', true); flag(title, 'out', !t); title.inert = !t; title.hidden = t && !showTitle; flag(game, 'out', t); if (!t && document.activeElement !== document.body) document.activeElement?.blur?.(); pads?.release(); pads?.layout(m); gaugeAt = 0; whereT = 0;
-    if (m === 'ride') hint('ride', [[['W', 'S'], 'Pedal and brake'], [['A', 'D'], 'Steer'], [['Space'], 'Hop'], [['B'], 'Ring the bell']]); else if (m === 'fly') hint('fly', [[['W', 'A', 'S', 'D'], 'Fly'], [['Space', 'X'], 'Up and down'], [['F'], 'Land and ride']]);
+    if (m === 'ride') hint('ride', [[['W', 'S'], 'Pedal and brake'], [['A', 'D'], 'Steer'], [['Space'], 'Hop'], [['V'], 'Motorbike']]); else if (m === 'fly') hint('fly', [[['W', 'A', 'S', 'D'], 'Fly'], [['Space', 'X'], 'Up and down'], [['F'], 'Land and ride']]);
     if (t && showTitle) title.querySelector('.lr-btn.main').focus({ preventScroll: true, focusVisible: false }); if (!t) { gauge.resize(); }
   }
   events.on('mode', e => mode(e.to)); events.on('resize', () => { gauge.resize(); gaugeAt = 0; });

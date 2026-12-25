@@ -1,8 +1,8 @@
 // One lit material for all vehicles, plus three small transparent ones: ground shade, lamp glow and headlight pools.
 import * as THREE from 'three';
 export function carMaterial(ctx, map) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, map, roughness: .5, metalness: 0 }), U = ctx.uniforms;
-  m.customProgramCacheKey = () => 'traffic-car-4';
+  const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, map, roughness: .5, metalness: 0, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1.5, alphaToCoverage: true }), U = ctx.uniforms;
+  m.customProgramCacheKey = () => 'traffic-car-7';
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uNight: U.uNight, uSnow: U.uSnow, uWet: U.uWet, uTime: U.uTime });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -13,13 +13,15 @@ export function carMaterial(ctx, map) {
       #ifdef USE_INSTANCING_COLOR
         if (aPart > .5 && aPart < 1.5) vColor.rgb *= instanceColor.rgb;
       #endif`)
-      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = spin(objectNormal, false);').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = spin(transformed, true);');
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = spin(objectNormal, false);').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = spin(transformed, true); if (aPart > 10.5 && aPart < 11.5 && iState.w < -.5) transformed = vec3(0.); // nobody sits in a parked car');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vPart; varying vec3 vLamp, vBody; uniform float uNight, uSnow, uWet, uTime; float snowOn;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { float up = inverseTransformDirection(normal, viewMatrix).y; snowOn = uSnow * smoothstep(.55, .9, up) * (vLamp.y < -.5 ? .95 : .3); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .9, .95), snowOn); }`)
+        { float up = inverseTransformDirection(normal, viewMatrix).y; snowOn = uSnow * smoothstep(.55, .9, up) * (vLamp.y < -.5 ? .95 : .3); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .9, .95), snowOn);
+          if (int(vPart + .5) == 2) { float nv = abs(dot(normal, normalize(vViewPosition))); diffuseColor.a = max(mix(.42, .97, pow(1. - nv, 2.5)), snowOn); } }`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness; int part = int(vPart + .5);
-        if (part == 1) roughnessFactor = .3 - .12 * uWet; else if (part == 2 || part == 9) roughnessFactor = .07; else if (part == 3 || part == 4) roughnessFactor = .2; else roughnessFactor = .72;`)
-      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = part == 1 ? .18 : part == 8 ? .9 : 0.;')
+        if (part == 1) roughnessFactor = .34 - .1 * uWet; else if (part == 2 || part == 12) { roughnessFactor = .05; diffuseColor.rgb = vec3(.13, .16, .19); } else if (part == 9) roughnessFactor = .07; else if (part == 3 || part == 4) roughnessFactor = .2; else roughnessFactor = .72;`)
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = part == 1 ? .3 : part == 2 || part == 12 ? .85 : part == 8 ? .9 : 0.;')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat *= part == 1 ? 1. - snowOn : 0.;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         { float on = max(vLamp.y, 0.), bits = floor(vLamp.x + .5), brake = mod(bits, 2.), l = mod(floor(bits / 2.), 2.), r = mod(floor(bits / 4.), 2.), blink = step(fract(uTime * 1.35), .55);
           if (part == 3) totalEmissiveRadiance += vec3(1., .95, .84) * on * mix(.16, 4., uNight);

@@ -93,12 +93,12 @@ export function createRider({ ground, collide }) {
     const pedal = down ? 0 : inp.pedal, brake = down ? 0 : inp.brake, wet = env?.wet ?? 0, snow = env?.snow ?? 0; let mu = S[0] * (1 - .26 * wet) * (1 - .5 * snow); if (wet > .3 && (p.surface === 'cobble' || p.surface === 'wood')) mu *= .86; p.grip = mu;
 
     // --- along the road
-    let a = 0; p.pedalling = false; p.braking = false; p.effort = 0; const climb = p.stairs && p.grade > .08;
+    let a = 0; p.gas = 0; p.pedalling = false; p.braking = false; p.effort = 0; const climb = p.stairs && p.grade > .08;
     if (p.grounded) {
       const gr = p.grade; a -= G * gr / Math.sqrt(1 + gr * gr) * (climb ? 0 : 1);
       if (pedal && v > -.05) {
-        const vc = climb ? 1.35 : inp.sprint ? 10.8 : 7.4, power = inp.sprint ? 880 : 540, q = v / vc, F = Math.min(inp.sprint ? 300 : 235, power / Math.max(v, 1)) * clamp(1 - q * q * q * q, 0, 1) * (S[1] > .03 ? .85 : 1);
-        a += F / MASS; p.pedalling = q < 1.12; p.effort = clamp(F / 220 + Math.max(0, gr) * 2, .15, 1); if (v < 1.5 && gr > .1 && !climb) a = Math.max(a, 1.2 * (1.5 - v)); // stand on the pedals: it always gets up a legal slope
+        const M = p.motor, vc = climb ? (M ? 2.6 : 1.35) : M ? (inp.sprint ? 30 : 22) : inp.sprint ? 10.8 : 7.4, power = M ? (inp.sprint ? 30000 : 17000) : inp.sprint ? 880 : 540, q = v / vc, F = Math.min(M ? (inp.sprint ? 760 : 560) : inp.sprint ? 300 : 235, power / Math.max(v, 1)) * clamp(1 - q * q * q * q, 0, 1) * (S[1] > .03 ? .85 : 1);
+        a += F / MASS; p.pedalling = !M && q < 1.12; p.gas = M ? 1 : 0; p.effort = clamp(F / 220 + Math.max(0, gr) * 2, .15, 1); if (v < 1.5 && gr > .1 && !climb) a = Math.max(a, 1.2 * (1.5 - v)); // stand on the pedals: it always gets up a legal slope
       }
       if (pedal && v < -.05) a += -v * 9 + 1.5; // rolling backwards: pedalling stops that at once
       if (brake) { if (v > .15) { const m = Math.min(6.4, mu * G * .72); a -= m * brake; p.braking = true; p.rev = 0; } else { p.rev += DT; if (p.rev > .22) a += (-1.3 - v) * 5 + G * gr / Math.sqrt(1 + gr * gr); else a = -v * 20; } }
@@ -106,7 +106,7 @@ export function createRider({ ground, collide }) {
       if (!pedal && !brake) { if (av < .5 && gr > -.035) a = -v * 9; if (v < 0) a += -v * 6; }
       if (down) a -= v * 3.5;
     }
-    a -= .0031 * v * av; const nv = v + a * DT; p.v = (brake && v > 0 && nv < 0) ? 0 : clamp(nv, -1.5, 17.8);
+    a -= (p.motor ? .0017 : .0031) * v * av; const nv = v + a * DT; p.v = (brake && v > 0 && nv < 0) ? 0 : clamp(nv, -1.5, p.motor ? 31 : 17.8);
 
     // --- lean first, then turn: the bars flick the other way for a moment, like on a real bike
     p.steer += ((down ? 0 : inp.steer) - p.steer) * (1 - Math.exp(-(inp.steer ? 8 : 12) * DT)); const sp = Math.abs(p.v);

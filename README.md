@@ -6,6 +6,12 @@ A browser game about riding a bike through the real Luxembourg City. The map is 
 
 There is no place you have to be, but there is plenty to do: 12 courier jobs, 4 time trials, 30 golden lions to find and 15 postcards to collect. The clock runs, the weather changes and it is nearly Christmas.
 
+- **Fireworks.** Every night from 22:00 to 23:00 a show goes up from Pont Adolphe. Press K for a rocket of your own at any time.
+- **Free rides.** The Pfaffenthal panoramic lift, the Grund lift and the funicular carry you and the bike between the valleys and the plateaus. Stop at a door and press Enter. Like all public transport in Luxembourg, they cost nothing.
+- **Motorbike.** Press V and the bike grows a tank, an engine and a yellow number plate. It does about 80 km/h, and 108 with Shift.
+- **Flow.** Air time, top speed, stairs and close shaves with traffic chain into a line with a multiplier. Ride calmly for five seconds to bank it. A crash loses it.
+- **Traffic.** Six car shapes with rounded bodies, clear-coat paint, see-through glass, interiors and drivers, plus vans, buses and cargo bikes.
+
 Everything you see and hear is made in code. The game loads no models, textures or sound files, and makes no network calls beyond its own server.
 
 ## Pictures
@@ -14,7 +20,7 @@ Everything you see and hear is made in code. The game loads no models, textures 
 | --- | --- |
 | ![Riding along Rue de la Poste](docs/images/ride.jpg)<br>Riding through the old town | ![The Red Bridge above Pfaffenthal in snow](docs/images/red-bridge-snow.jpg)<br>The Red Bridge in snow |
 | ![Christmas market huts lit at dusk](docs/images/christmas-market.jpg)<br>Christmas market on Place d'Armes at dusk | ![Flying over the roofs of Ville Haute](docs/images/fly.jpg)<br>Flying over Ville Haute |
-| ![City map with jobs, trials and postcards](docs/images/map.jpg)<br>The map, with jobs, time trials and postcards | |
+| ![City map with jobs, trials and postcards](docs/images/map.jpg)<br>The map, with jobs, time trials and postcards | ![Fireworks above Pont Adolphe at night](docs/images/fireworks.jpg)<br>Fireworks over Pont Adolphe, every night at 22:00 |
 
 ## Run it
 
@@ -49,6 +55,9 @@ If it runs slowly, choose Low or Medium under Quality in the settings and reload
 | Click | Ring the bell | Land on that street |
 | F | Take off | Land |
 | B | Ring the bell | |
+| Enter | Take a lift or the funicular | |
+| K | Light a rocket | Light a rocket |
+| V | Motorbike on or off | |
 | R | Back to the road | |
 | C | Change camera | |
 
@@ -56,7 +65,7 @@ These work in both: M map and fast travel, J jobs and collections, P photo mode,
 
 On a touch screen you get a stick and buttons instead. The menu there has "Back to the road". Photo mode needs a keyboard.
 
-Your stars, best times, finds, settings and last position are kept in the browser's local storage.
+Your stars, best times, finds, free rides, best flow line, settings and last position are kept in the browser's local storage.
 
 ## Data and licences
 

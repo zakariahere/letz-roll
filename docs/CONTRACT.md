@@ -43,9 +43,10 @@ Metres. x = east, **z = south**, y = up (0 = 230 m above sea level). `yaw` θ fa
 - `traffic`: `{cars:[{x,y,z,yaw,speed,len,wid}], signals?: fn(x,z)→'red'|'green'}`; `people`: `{list:[{x,y,z,scare}]}`; `rail`: `{trams:[{x,y,z,yaw,speed,len}]}` (live arrays, reused)
 - `quests`: `{list, active, start(id), abandon(), markers:[{x,z,kind,label,color}]}`; `map`: `{toggle()}`; `sky`: `{sun}`
 - `hud`: `{toast(text)}`
+- `fireworks`: `{fire([x,y,z], t?, delay?)}` (show from 22:00 to 23:00 over Pont Adolphe); `lifts`: `{ends, near, riding, start(end)}`; `flow`: `{state: {line, mult, best, total}}`
 
 ## Keys
-W/S or ↑/↓ pedal and brake, A/D or ←/→ steer, Shift sprint, Space hop, Q/E or mouse look, F switch fly/ride, R reset to road, B or left click bell, C camera, M map, T time forward, N next weather, P photo, J quest list, H help, Esc menu.
+W/S or ↑/↓ pedal and brake, A/D or ←/→ steer, Shift sprint, Space hop, Q/E or mouse look, F switch fly/ride, R reset to road, B or left click bell, C camera, M map, T time forward, N next weather, P photo, J quest list, Enter take a lift at its door, K light a rocket, V motorbike, H help, Esc menu.
 
 ## Check your work (required)
 - `node tools/find.mjs "text"` or `node tools/find.mjs --near=x,z,r [regex]` finds real features and coordinates.
