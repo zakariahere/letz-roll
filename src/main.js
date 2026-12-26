@@ -48,12 +48,12 @@ const live = [], stats = { build: {}, cost: {}, marks: {} };
 /** Loading progress: every step has a share of the bar, taken from this machine's last visit when there was one. */
 const load = (() => {
   let past = {}; try { past = JSON.parse(localStorage.getItem('lr.load') ?? '{}'); } catch {} const now = {}, bar = boot, pct = document.getElementById('pct'); let plan = [], total = 1, done = 0, cur = null, t0 = 0, shown = 0;
-  const cost = k => past[k] ?? STEPS[k]?.[0] ?? 200, draw = f => { shown = Math.max(shown, Math.min(1, (done + (cur ? cost(cur) * f : 0)) / total)); bar?.style.setProperty('--p', shown.toFixed(4)); if (pct) pct.textContent = `${Math.round(shown * 100)}%`; };
+  const cost = k => past[k] ?? STEPS[k]?.[0] ?? 200, draw = f => { const v = (done + (cur ? cost(cur) * f : 0)) / total; if (v === v) shown = Math.max(shown, Math.min(1, v)); /* NaN when a step has nothing to count */ bar?.style.setProperty('--p', shown.toFixed(4)); if (pct) pct.textContent = `${Math.round(shown * 100)}%`; };
   return {
     plan(keys) { plan = keys; total = plan.reduce((a, k) => a + cost(k), 0); },
-    step(k) { this.end(); cur = k; t0 = performance.now(); say(`${STEPS[k]?.[1] ?? k}…`); draw(0); },
+    step(k) { this.end(); cur = k; t0 = performance.now(); bar?.classList.add('s-' + k); say(`${STEPS[k]?.[1] ?? k}…`); draw(0); },
     /** Inside a step: a known fraction, or an estimate from the time it usually takes. */
-    tick(f) { if (cur) draw(f ?? Math.min(.95, (performance.now() - t0) / cost(cur))); },
+    tick(f) { if (cur) draw(f ?? Math.min(.95, (performance.now() - t0) / Math.max(1, cost(cur)))); },
     end() { if (!cur) return; now[cur] = Math.round(performance.now() - t0); done += cost(cur); cur = null; draw(0); },
     save() { this.end(); stats.marks = now; try { localStorage.setItem('lr.load', JSON.stringify({ ...past, ...now })); } catch {} },
   };
@@ -97,7 +97,7 @@ async function start() {
   load.step('shaders'); warmShadows(); warm([scene]); const P = renderer.info.programs, tw = performance.now(); let was = -1; for (;;) { let n = 0; for (const p of P) if (p.isReady()) n++; was = was < 0 ? n : was; load.tick((n - was) / Math.max(1, P.length - was)); if (n === P.length || performance.now() - tw > 60000) break; await new Promise(r => setTimeout(r, 30)); }
   load.step('first'); await rehearse(); stats.load = Math.round(performance.now() - t0); ctx.events.emit('ready'); if (Q.has('mode')) ctx.setMode(Q.get('mode'), { at: Q.has('at') ? Q.get('at').split(',').map(Number) : undefined });
   prev = performance.now(); frame(); await ctx.breathe(true); frame(); stats.shown = Math.round(performance.now() - t0); load.save();
-  boot.classList.add('out'); setTimeout(() => boot.remove(), 700); renderer.setAnimationLoop(frame);
+  boot.classList.add('out'); setTimeout(() => boot.remove(), 1250); renderer.setAnimationLoop(frame);
 }
 function setView([x, y, z, yaw = 0, pitch = 0]) { camera.position.set(x, y < 0 ? ctx.ground.height(x, z) - y : y, z); camera.rotation.set(pitch * Math.PI / 180, yaw * Math.PI / 180, 0, 'YXZ'); camera.updateMatrixWorld(); }
 let prev = performance.now(), frames = 0, lodAt = -1, ms = 16;

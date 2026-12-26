@@ -108,4 +108,4 @@ Units are metres. x points east, z points south, and y = 0 is 230 m above sea le
 
 `docs/CONTRACT.md` has the full interface. To look at one part alone, add for example `?only=sky,terrain,buildings&q=low` to the address.
 
-`tools/shot.mjs` takes screenshots from a script, and `tools/find.mjs` looks up real features and their coordinates.
+`tools/shot.mjs` takes screenshots from a script, and `tools/find.mjs` looks up real features and their coordinates. `tools/bootart.mjs` redraws the loading screen's scene (Pont Adolphe at blue hour) into `index.html`.
