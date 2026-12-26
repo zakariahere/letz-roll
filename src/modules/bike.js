@@ -33,7 +33,7 @@ export default async function create(ctx) {
 
   const body = model.bones.torso, armL = model.bones.armUL, armR = model.bones.armUR, headS = model.bones.head.scale;
   function update(dt, t) {
-    const photo = !!services.fly?.photo?.on, ride = state.mode === 'ride', hands = ride && !photo, wait = hands && !!services.fly?.landing, show = placed && state.mode !== 'title'; model.root.visible = scarf.mesh.visible = show; if (!show) { fx.update(p, rig, dt, false); return; }
+    const photo = !!services.fly?.photo?.on, ride = state.mode === 'ride', fair = !!services.fair?.on || !!state.seat, hands = ride && !photo && !fair, wait = hands && !!services.fly?.landing, show = placed && state.mode !== 'title' && !fair; model.root.visible = scarf.mesh.visible = show; if (!show) { fx.update(p, rig, dt, false); return; }
     if (press >= 0) { press += dt; travel += Math.abs(input.mouse.dx) + Math.abs(input.mouse.dy); if (!input.mouse.down) { if (press < .28 && travel < 8 && hands) bell(); press = -1; } }
     const K = input.keys; ctl.hop = false; if (hands && !wait) { ctl.pedal = K.has('KeyW') || K.has('ArrowUp') ? 1 : 0; ctl.brake = K.has('KeyS') || K.has('ArrowDown') ? 1 : 0; ctl.steer = Math.sign(input.axis('KeyD', 'KeyA') + input.axis('ArrowRight', 'ArrowLeft')); ctl.sprint = K.has('ShiftLeft') || K.has('ShiftRight'); ctl.hop = input.pressed.has('Space'); if (robot) Object.assign(ctl, robot.think()); } else { ctl.pedal = ctl.steer = 0; ctl.brake = p.v > .3 ? 1 : 0; ctl.sprint = false; }
     if (ride || Math.abs(p.v) > .02 || !p.grounded || p.crash > 0) { p.people = ride ? services.people?.list : null; p.water = services.water?.levelAt; p.step(dt, ctl, env, services.traffic?.cars, services.rail?.trams); }

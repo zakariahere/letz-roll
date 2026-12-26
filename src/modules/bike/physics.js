@@ -139,7 +139,7 @@ export function createRider({ ground, collide }) {
     // --- up and down
     const s = ground.sample(p.x, p.z, p.y + .05, .6), gv = clamp((s.y - p.gy) / DT, -14, Math.min(4, .3 + sp * (p.stairs ? .05 : .24))); p.gy = s.y; p.deck = !!s.deck;
     if (p.grounded) {
-      if (p.hopAt >= 0 && p.clock - p.hopAt < .14 && !down) { p.hopAt = -1; p.grounded = false; p.vy = 3.15 + clamp(gv, -1, 1) * .5; p.air = 0; p.y += .01; emit('hop', 1); }
+      if (p.hopAt >= 0 && p.clock - p.hopAt < .14 && !down) { p.hopAt = -1; p.grounded = false; p.vy = (p.cheese > p.clock ? 7.4 : 3.15) + clamp(gv, -1, 1) * .5; p.air = 0; p.y += .01; emit('hop', 1); }
       else { p.vy += (gv - p.vy) * (gv > p.vy ? .3 : 0); p.vy -= G * DT; const fall = p.fy + p.vy * DT; if (fall <= s.y) { p.fy = s.y; p.vy = Math.min(gv, p.vy + G * DT * 3); if (p.vy < gv - 1) p.vy = gv; } else p.fy = fall; if (p.fy - s.y > (p.stairs ? .5 : .16)) { p.grounded = false; p.air = 0; p.y = p.y + (p.fy - p.y) * .5; } else p.y = s.y; }
     } else {
       p.air += DT; p.vy -= G * DT; p.y += p.vy * DT;

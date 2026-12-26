@@ -10,6 +10,14 @@ There is no place you have to be, but there is plenty to do: 12 courier jobs, 4 
 - **Free rides.** The Pfaffenthal panoramic lift, the Grund lift and the funicular carry you and the bike between the valleys and the plateaus. Stop at a door and press Enter. Like all public transport in Luxembourg, they cost nothing.
 - **Motorbike.** Press V and the bike grows a tank, an engine and a yellow number plate. It does about 80 km/h, and 108 with Shift.
 - **Flow.** Air time, top speed, stairs and close shaves with traffic chain into a line with a multiplier. Ride calmly for five seconds to bank it. A crash loses it.
+- **Winterlights rides.** Board the Riserad, the big wheel beside the Gëlle Fra, for a slow turn above the Pétrusse valley, take a horse on the Päerdskarussell, or skate two laps on the Knuedler ice rink. Stop beside one and press Enter. At night the top of the wheel gets its own fireworks.
+- **Kichelcher courier.** Stop at a Kichelcher-Kinnek stall on the Christmas market to pick up hot Gromperekichelcher (potato pancakes), then follow the golden beam to the customer's door before they go cold. Speed, rain and crashes cool them. Three stars earn a thank-you in Luxembourgish and a rocket.
+- **Bungee.** Stop in the middle of the Rout Bréck and press Enter for a 60 m fall towards Pfaffenthal on an elastic cord.
+- **Hop on the tram.** Stop beside a tram with open doors and press Enter. You and the bike ride at the front window, free like all public transport here, and get off at any stop.
+- **Paddle the Alzette.** At the blue paddle sign in the Grund, take a kayak downstream under the Bock cliffs to Pfaffenthal. W and S set the pace, A and D steer.
+- **Duck Race.** By day a few hundred rubber ducks drift down the Alzette from the Grund to the Bock, as in the city's yearly charity race. Beat them in the kayak.
+- **Kachkéis power.** Stop at a Kéisglack cheese stall on the market and the bike hops nearly three metres for 25 seconds.
+- **Melusina.** There is a legend about the Alzette below the Bock. Go and look at night, and ring your bell.
 - **Traffic.** Six car shapes with rounded bodies, clear-coat paint, see-through glass, interiors and drivers, plus vans, buses and cargo bikes.
 
 Everything you see and hear is made in code. The game loads no models, textures or sound files, and makes no network calls beyond its own server.
@@ -55,7 +63,7 @@ If it runs slowly, choose Low or Medium under Quality in the settings and reload
 | Click | Ring the bell | Land on that street |
 | F | Take off | Land |
 | B | Ring the bell | |
-| Enter | Take a lift or the funicular | |
+| Enter | Board or try whatever the blue prompt offers: lifts, rides, tram, kayak, bungee | |
 | K | Light a rocket | Light a rocket |
 | V | Motorbike on or off | |
 | R | Back to the road | |
