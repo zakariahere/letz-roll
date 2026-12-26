@@ -43,6 +43,7 @@ Metres. x = east, **z = south**, y = up (0 = 230 m above sea level). `yaw` θ fa
 - `traffic`: `{cars:[{x,y,z,yaw,speed,len,wid}], signals?: fn(x,z)→'red'|'green'}`; `people`: `{list:[{x,y,z,scare}]}`; `rail`: `{trams:[{x,y,z,yaw,speed,len}]}` (live arrays, reused)
 - `quests`: `{list, active, start(id), abandon(), markers:[{x,z,kind,label,color}]}`; `map`: `{toggle()}`; `sky`: `{sun}`
 - `hud`: `{toast(text)}`
+- `story`: `{state, chapter, cast, talking, say, skip(), reset(), setOff(v)}` (emits `story` events `{type: 'meet' | 'chapter' | 'finale', id, title}`); `journal`: `{open, close, on}` (key L); `finale`: `{start, stop, on}`; `reactions`: `{shout(id, text), stranger}`; `juice`: `{burst, sparks, ring, trauma}` (camera and particle feedback; `sky.post.fx` holds the speed blur and photo lens)
 - `fireworks`: `{fire([x,y,z], t?, delay?)}` (show from 22:00 to 23:00 over Pont Adolphe); `lifts`: `{ends, near, riding, start(end)}`; `flow`: `{state: {line, mult, best, total}}`; `market`: `{spots, squares, rink, wheel, carousel}`; `fair`: `{gates, on, riding, near, start(gate), stop()}` (owns the camera while `on`); `courier`: `{stalls, state, order, take(i)}`; `ask`: `{offer(label, fn, small)` (call every frame the offer stands), `card(title, note, tag, secs)`, `sign(material, x, y, z)}`; `bungee`, `tramride`, `paddle`, `melusina`, `kachkeis` (each `{on, …}`). A module that takes the camera sets `ctx.state.seat` to a name and clears it after: the bike then ignores input and hides. Do not `ctx.lod` anything that moves: it freezes the object's matrix
 
 ## Keys

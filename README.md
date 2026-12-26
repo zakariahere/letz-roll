@@ -18,6 +18,8 @@ There is no place you have to be, but there is plenty to do: 12 courier jobs, 4 
 - **Duck Race.** By day a few hundred rubber ducks drift down the Alzette from the Grund to the Bock, as in the city's yearly charity race. Beat them in the kayak.
 - **Kachkéis power.** Stop at a Kéisglack cheese stall on the market and the bike hops nearly three metres for 25 seconds.
 - **Melusina.** There is a legend about the Alzette below the Bock. Go and look at night, and ring your bell.
+- **A story.** Ride a little and a fox called Renert finds you. He bets that by the time the fireworks go up you will know the town and the town will know you. Nine short chapters introduce Maisy, Gast, Bomi Léonie, Néckel, Joss and Här Tun, and end with everyone at the Gëlle Fra. Press L for your journal, which reads like a letter home; you can skip a chapter or put the story away there. `?story=new` starts it again.
+- **Look and feel.** Medium and high quality add soft contact shading, sun shafts and a colour grade that follows the hour. At motorbike speed the picture streaks and the lens widens; landings thump and kick up dust or snow; the bell, every find and every finished job answer with light; tyres leave a line in fresh snow. Photo mode (P) focuses on the middle of the frame and blurs the rest: G changes the film (Natural, Honey, Frost, Postcard, Noir, Faded), B switches the blur. `?fx=off` turns the shading and shafts off.
 - **Traffic.** Six car shapes with rounded bodies, clear-coat paint, see-through glass, interiors and drivers, plus vans, buses and cargo bikes.
 
 Everything you see and hear is made in code. The game loads no models, textures or sound files, and makes no network calls beyond its own server.
@@ -63,13 +65,13 @@ If it runs slowly, choose Low or Medium under Quality in the settings and reload
 | Click | Ring the bell | Land on that street |
 | F | Take off | Land |
 | B | Ring the bell | |
-| Enter | Board or try whatever the blue prompt offers: lifts, rides, tram, kayak, bungee | |
+| Enter | Board or try whatever the blue prompt offers (lifts, rides, tram, kayak, bungee), talk to someone, next line | |
 | K | Light a rocket | Light a rocket |
 | V | Motorbike on or off | |
 | R | Back to the road | |
 | C | Change camera | |
 
-These work in both: M map and fast travel, J jobs and collections, P photo mode, T one hour later, N next weather, H all keys, Esc menu.
+These work in both: M map and fast travel, J jobs and collections, L journal, P photo mode (G film, B blur), T one hour later, N next weather, H all keys, Esc menu.
 
 On a touch screen you get a stick and buttons instead. The menu there has "Back to the road". Photo mode needs a keyboard.
 

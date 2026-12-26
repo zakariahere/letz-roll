@@ -85,7 +85,25 @@ export default async function create(ctx) {
     const gd = U.uGround.value; set(gd, P.hg, .42).lerp(gray.copy(U.uHor.value).multiplyScalar(.75), W.lie * .8);
     scene.fog.color.copy(U.uHor.value); scene.fog.near = W.near; fogFar = W.far * (1 - .22 * nt); U.uMurk.value = .97 * smooth(3200, 850, W.far); U.uAmbSat.value = .36 + .5 * nt; scene.environmentIntensity = .85 + .25 * nt;
     exposure = P.exp * (1 + .22 * W.dim * (1 - nt)) * (1 - .10 * W.lie); renderer.toneMappingExposure = exposure;
+    // the grade follows the hour: honey when the sun is low, blue and amber at dusk, a firmer curve under flat snow light
+    const gold = smooth(15, 5, alt) * smooth(-2.5, 1.5, alt) * open, blue = smooth(1.5, -3.5, alt) * (1 - .6 * W.dim), day = 1 - nt, flat = W.dim * day;
+    look.lo.set(.955 - .03 * gold - .065 * blue - .02 * W.lie * day, .99 - .012 * gold - .028 * blue, 1.06 + .045 * gold + .085 * blue + .03 * W.lie * day); look.hi.set(1.022 + .05 * gold + .022 * blue, 1, .965 - .075 * gold - .03 * blue + .02 * flat);
+    look.sat = 1.12 + .10 * gold + .06 * blue - .05 * flat; look.con = .16 + .10 * gold + .10 * flat + .08 * W.lie * day - .06 * nt; look.ao = .78 + .12 * flat - .2 * nt;
+    look.sun.copy(tint).multiplyScalar(useMoon ? 0 : open * open * (.16 + .34 * smooth(24, 3, alt))); look.sunDir.copy(sunV);
   }
+  // --- photo mode: depth of field on whatever is in the middle, and a few films to choose from (G), B switches the blur
+  const FILMS = [['Natural', 0, 0, 1, 0, 0], ['Honey', .12, .08, 1.25, 0, 0, [1.0, .97, .93], [1.085, 1, .86]], ['Frost', -.08, .05, 1.2, 0, 0, [.87, .96, 1.15], [.97, 1, 1.05]], ['Postcard', .32, .16, 1.5, 0, 0], ['Noir', 0, .22, 1.45, 1, 0], ['Faded', -.22, -.04, 1.5, 0, 1, [1.02, .98, .92], [1.07, 1, .86]]];
+  const look = { lo: new V3(.955, .99, 1.06), hi: new V3(1.022, 1, .965), sat: 1.1, con: 0, ao: .8, sun: new THREE.Color(0, 0, 0), sunDir: new V3(0, 1, 0), dof: 0, mono: 0, fade: 0, vig: 1 }, shot = { lo: new V3(), hi: new V3(), sun: look.sun, sunDir: look.sunDir }; let film = 0, soft = true, label = null, labelT = 0;
+  const inPhoto = () => !!ctx.services.fly?.photo?.on;
+  function filmed() { // the look of this frame: the hour's grade, then the chosen film on top while the shutter is open
+    if (!inPhoto()) { look.dof = look.mono = look.fade = 0; look.vig = 1; return look; } const f = FILMS[film];
+    shot.lo.copy(look.lo); shot.hi.copy(look.hi); if (f[6]) { shot.lo.set(...f[6]); shot.hi.set(...f[7]); } shot.sat = look.sat + f[1]; shot.con = look.con + f[2]; shot.vig = f[3] * 1.15; shot.mono = f[4]; shot.fade = f[5]; shot.ao = look.ao; shot.dof = soft ? .30 * Math.pow(62 / camera.fov, 2) : 0; return shot;
+  }
+  if (quality.post) addEventListener('keydown', e => { // sky is built before photo mode, so this hears the key first
+    if (!inPhoto() || e.repeat || (e.code !== 'KeyG' && e.code !== 'KeyB')) return; if (e.code === 'KeyG') film = (film + 1) % FILMS.length; else soft = !soft;
+    if (!label) { label = document.createElement('div'); label.style.cssText = 'position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:41;pointer-events:none;padding:7px 15px;border-radius:10px;background:rgba(13,22,38,.8);color:#fff6e6;font:500 13.5px/1.4 system-ui,sans-serif;transition:opacity .4s'; document.body.append(label); }
+    label.textContent = `Film: ${FILMS[film][0]}  ·  Background blur ${soft ? 'on' : 'off'}  ·  G film, B blur`; label.style.opacity = '1'; clearTimeout(labelT); labelT = setTimeout(() => { label.style.opacity = '0'; }, 2600);
+  }, true);
 
   // --- image-based ambient, refreshed only when the light has really changed
   const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null, envKey = [99, 9, 9], envAge = 9;
@@ -98,7 +116,7 @@ export default async function create(ctx) {
   /** A larger near plane while flying keeps distant roads from flickering through the ground. */
   function fitNear() { const agl = camera.position.y - ground.terrain(camera.position.x, camera.position.z), n = state.mode === 'ride' ? .25 : clamp(agl * .03, .25, 3); if (Math.abs(n - camera.near) > camera.near * .12) { camera.near = n; camera.updateProjectionMatrix(); } }
   ctx.render = () => { frameNo++; camera.updateMatrixWorld(); fitNear(); scene.fog.far = fogFar * (1 + smooth(130, 520, camera.position.y) * (W.far < 3000 ? 1.5 : .15)); // bad weather hugs the ground, so flying stays playable
-    if (useShadow) fitShadow(); else { sun.target.position.set(0, 0, 0); sun.position.copy(lightV).multiplyScalar(1000); } if (post) post.render(exposure, env.night); else renderer.render(scene, camera); };
+    if (useShadow) fitShadow(); else { sun.target.position.set(0, 0, 0); sun.position.copy(lightV).multiplyScalar(1000); } if (post) post.render(exposure, env.night, filmed()); else renderer.render(scene, camera); };
 
   relight(); refreshEnv(0);
   ctx.services.sky = { sun, hemi, moonDir: moonV, lightDir: lightV, weather: W, post, shadowCache: cache, get exposure() { return exposure; }, /** Jump to the current env.weather without a transition. */ settle() { Object.assign(W, newWeather(env.weather)); relight(); refreshEnv(9); } };

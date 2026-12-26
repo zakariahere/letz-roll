@@ -65,7 +65,7 @@ diffuseColor.rgb *= 1.0 - .42 * rWet * (paint ? .3 : 1.0);
 if (uWet > .01) { // what the wet street mirrors: sky above, lit windows near the horizon after dark
   vec3 V = normalize(vViewPosition); float f = pow(1.0 - saturate(dot(normal, V)), 4.0), amt = max(rPuddle, rWet * .4 * smoothstep(.2, .7, macro2 + .2)) * (1.0 - rSnow);
   vec3 R = (vec4(reflect(-V, normal), 0.0) * viewMatrix).xyz; float el = max(R.y, .0), az = atan(R.x, R.z);
-  vec3 sky = fogColor * mix(.85, .5, uNight) * mix(.75, 1.0, smoothstep(.0, .4, el));
+  vec3 sky = fogColor * mix(.85, .5, uNight) * mix(mix(.34, .75, uNight), 1.0, smoothstep(.03, .55, el)); /* low down a puddle mirrors houses and trees, not sky */
   float cells = texture(tSurf, vec3(az * 1.7, el * .55 + .3, 4.0)).a; vec3 lit = vec3(1.0, .62, .28) * smoothstep(.56, .72, cells) * smoothstep(.5, .12, el) * uNight * .55 * step(.1, vLat.y);
   outgoingLight = mix(outgoingLight, sky + lit, (.05 + .65 * f) * amt * (int(vLayer + .5) == 4 || int(vLayer + .5) == 3 ? .3 : 1.0)); }
 #endif
